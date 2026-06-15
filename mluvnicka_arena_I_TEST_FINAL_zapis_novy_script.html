@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <title>Mluvnická aréna I</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --night:#08151f; --deep:#102a43; --deep2:#17456f; --gold:#f0bd56; --paper:#fff8e8;
+      --ink:#14212b; --blue:#1265d8; --red:#c51f2f; --green:#188a3c; --shadow:rgba(0,0,0,.38);
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; padding:14px; font-family: Georgia, "Times New Roman", serif; color:var(--ink);
+      background: radial-gradient(circle at 15% 15%, rgba(240,189,86,.30), transparent 18%), radial-gradient(circle at 83% 12%, rgba(255,255,255,.16), transparent 14%), linear-gradient(135deg,#07131d 0%, #123758 60%, #050b10 100%);
+      display:flex; justify-content:center; align-items:stretch;
+    }
+    .app { width:min(1040px,100%); min-height:calc(100vh - 28px); background:linear-gradient(rgba(255,248,232,.96), rgba(255,248,232,.97)), repeating-linear-gradient(45deg, rgba(23,69,111,.045), rgba(23,69,111,.045) 8px, transparent 8px, transparent 18px); border:7px double var(--gold); border-radius:26px; box-shadow:0 24px 80px var(--shadow); padding:22px; position:relative; overflow:hidden; }
+    .app::before { content:""; position:absolute; inset:14px; border:1px solid rgba(16,42,67,.18); border-radius:18px; pointer-events:none; }
+    h1 { margin:8px 0 4px; text-align:center; color:var(--deep2); font-size:clamp(34px,5.5vw,62px); text-shadow:0 2px 0 rgba(240,189,86,.45); letter-spacing:.4px; }
+    .subtitle { text-align:center; color:#3e5970; font-size:18px; margin:0 0 18px; }
+    .card { background:rgba(255,255,255,.78); border:2px solid rgba(16,42,67,.22); border-radius:22px; padding:20px; margin:14px 0; box-shadow:0 10px 28px rgba(12,38,61,.12); }
+    .startCard { max-width:760px; margin:20px auto 0; padding:24px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    label { display:block; font-weight:bold; margin-bottom:7px; color:#17344b; font-size:18px; }
+    input { width:100%; padding:14px 15px; border-radius:15px; border:2px solid rgba(16,42,67,.34); font-size:19px; background:#fff; outline:none; }
+    input:focus { border-color:var(--deep2); box-shadow:0 0 0 4px rgba(23,69,111,.14); }
+    button, a.btn { cursor:pointer; border:0; border-radius:18px; padding:16px 24px; font-weight:bold; font-size:20px; color:white; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family: Georgia, "Times New Roman", serif; letter-spacing:.3px; transition:transform .08s ease, filter .12s ease; }
+    button:active, a.btn:active { transform:translateY(2px); }
+    .btnTest { background:linear-gradient(135deg,#1f6fae,#113a5b); box-shadow:0 6px 0 #092338, 0 10px 24px rgba(18,101,216,.25); }
+    .btnTable { background:linear-gradient(135deg,#8b5a16,#573306); box-shadow:0 6px 0 #392103, 0 10px 24px rgba(139,90,22,.25); }
+    .btnMenu { background:linear-gradient(135deg,#2e536a,#173044); box-shadow:0 6px 0 #0f2030; }
+    button:hover, a.btn:hover { filter:brightness(1.06); } button:disabled { opacity:.65; cursor:not-allowed; transform:none; }
+    .center { text-align:center; } .hidden { display:none !important; }
+    .startButtons { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:22px; }
+    .topbar { display:grid; grid-template-columns:1fr 1.1fr 1fr; gap:12px; align-items:center; margin:10px 0 14px; }
+    .pill { background:linear-gradient(135deg,#f8e6bd,#efd18a); border:1px solid rgba(16,42,67,.25); padding:10px 13px; border-radius:999px; color:#17344b; font-weight:bold; text-align:center; box-shadow:0 4px 12px rgba(12,38,61,.10); }
+    #timeText { font-size:clamp(22px,3.2vw,34px); color:#17456f; padding:10px 16px; border:2px solid rgba(23,69,111,.34); text-shadow:0 2px 0 rgba(255,255,255,.55); }
+    .questionCard { position:relative; padding:24px; background:radial-gradient(circle at top left, rgba(240,189,86,.18), transparent 34%), rgba(255,255,255,.82); }
+    .question { font-size:clamp(23px,3vw,33px); line-height:1.35; margin:8px 0 22px; color:#102130; font-weight:bold; text-align:center; }
+    .sectionBadge { width:fit-content; max-width:100%; margin:0 auto 14px; padding:10px 18px; border-radius:999px; background:linear-gradient(135deg,#123758,#1f6fae); color:#fff8e8; border:2px solid rgba(240,189,86,.85); box-shadow:0 5px 14px rgba(16,42,67,.25); font-weight:bold; font-size:clamp(16px,2.2vw,24px); letter-spacing:.7px; text-align:center; text-transform:uppercase; }
+    .answers { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .answer { min-height:92px; text-align:left; background:linear-gradient(135deg,#fffefb,#f8ead0); color:var(--ink); box-shadow:0 5px 0 rgba(16,42,67,.18),0 9px 20px rgba(0,0,0,.08); border:2px solid rgba(16,42,67,.26); font-size:19px; line-height:1.25; padding:15px 16px; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    .answer:disabled { opacity:1; cursor:default; filter:none; }
+    @media (hover:hover) and (pointer:fine) { .answer:hover { border-color:var(--deep2); transform:translateY(-1px); } }
+    .answer:focus,.answer:active { outline:none; transform:none; }
+    .answer.correctReveal { background:linear-gradient(135deg,#e4f0ff,#5fa1ff)!important; border-color:var(--blue)!important; color:#041f52!important; box-shadow:0 5px 0 #0d4fae,0 0 0 6px rgba(18,101,216,.20)!important; }
+    .answer.wrongReveal { background:linear-gradient(135deg,#ffd1d1,#df2636)!important; border-color:var(--red)!important; color:#fff!important; box-shadow:0 5px 0 #8d1520,0 0 0 6px rgba(197,31,47,.22)!important; }
+    .feedback { margin-top:18px; min-height:46px; display:flex; align-items:center; justify-content:center; font-size:clamp(24px,3.4vw,36px); font-weight:bold; text-align:center; }
+    .feedback.good { color:var(--green); } .feedback.bad { color:var(--red); }
+    .result-big { font-size:clamp(32px,5vw,54px); color:var(--deep2); font-weight:bold; margin:12px 0; text-shadow:0 2px 0 rgba(240,189,86,.45); }
+    .resultScore { margin:18px auto; max-width:460px; padding:18px 20px; border-radius:20px; background:linear-gradient(135deg,#fff7d6,#f2d076); border:3px solid #d2a22b; box-shadow:0 9px 24px rgba(0,0,0,.16); }
+    .resultLabel { font-size:22px; font-weight:bold; color:#17456f; margin-bottom:8px; letter-spacing:.5px; }
+    .resultValue { font-size:clamp(42px,7vw,62px); font-weight:bold; color:#1265d8; line-height:1; }
+    .resultGrade { font-size:clamp(54px,9vw,78px); font-weight:bold; color:#188a3c; line-height:1; }
+    .blockedMessage { margin-top:18px; padding:16px; border-radius:16px; background:#ffe1e1; border:3px solid var(--red); color:#8d1111; font-size:22px; font-weight:bold; text-align:center; }
+    .checkingMessage { margin-top:18px; color:#17456f; font-weight:bold; text-align:center; }
+    .small { color:#4d6577; font-size:14px; } .bottomMenu { margin-top:22px; padding-top:16px; border-top:2px solid rgba(16,42,67,.18); display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+    .modeNote { margin-top:14px; padding:12px 14px; border-radius:14px; background:#eef6ff; border:1px solid rgba(18,101,216,.22); color:#17344b; }
+    @media(max-width:720px){ body{padding:7px} .app{padding:13px;border-width:4px} .row,.startButtons,.topbar,.answers{grid-template-columns:1fr} button,a.btn{width:100%} .answer{font-size:17px;min-height:74px} .questionCard{padding:16px} }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Mluvnická aréna I</h1>
+  <div class="subtitle">jazyky, jazykověda a vrstvy slovní zásoby</div>
+
+  <section id="screenStart" class="card startCard">
+    <div class="row">
+      <div><label for="surname">Příjmení</label><input id="surname" autocomplete="family-name" placeholder="např. Novák"></div>
+      <div><label for="className">Třída</label><input id="className" placeholder="např. 1.A"></div>
+    </div>
+    <div class="modeNote"><strong>TEST:</strong> 20 otázek, 25 sekund na otázku. Otázky se generují pouze uvnitř uzavřených okruhů, aby se nemíchaly nesrovnatelné kategorie.</div>
+    <div class="startButtons">
+      <button class="btnTest" id="startBtn" type="button">TEST</button>
+      <a class="btn btnTable" id="tableBtn" href="#" target="_blank" rel="noopener">VÝSLEDKOVÁ TABULKA</a>
+    </div>
+    <p id="startStatus" class="small center"></p>
+  </section>
+
+  <section id="screenQuiz" class="hidden">
+    <div class="topbar"><div class="pill" id="progress">Otázka 1/20</div><div><div class="pill" id="timeText">Čas: 25 s</div></div><div class="pill" id="score">Body: 0</div></div>
+    <div class="card questionCard"><div id="sectionBadge" class="sectionBadge"></div><div id="question" class="question"></div><div id="answers" class="answers"></div><div id="feedback" class="feedback"></div></div>
+  </section>
+
+  <section id="screenResult" class="card startCard hidden">
+    <div class="center"><div class="result-big" id="finalTitle"></div><div id="finalText"></div><p id="sendStatus" class="small"></p><div class="bottomMenu"><button class="btnMenu" onclick="goMenu()">HLAVNÍ MENU</button><a class="btn btnTable" id="tableBtn2" href="#" target="_blank" rel="noopener">VÝSLEDKOVÁ TABULKA</a></div></div>
+  </section>
+</div>
+<script>
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzqaU-RXqqba7Uu9bqtvHA2A6hP3CksoXW-feVl4fyP7M0CLk6rHRW44crWgSm-6Ubx/exec";
+const TABLE_URL = "https://docs.google.com/spreadsheets/d/1Fvh1fJ7cm2CBg0uXLaOyekQuQ-TNLSjmCerQAHSeM8E/edit?gid=0#gid=0";
+const APP_NAME = "Mluvnická aréna I";
+const TEST_COUNT = 20;
+const PASS_LIMIT = 14;
+const QUESTION_TIME = 25;
+const REVEAL_TIME = 1800;
+const DATA = {
+  "languages": [
+    {
+      "jazyk": "čeština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "západoslovanské"
+    },
+    {
+      "jazyk": "slovenština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "západoslovanské"
+    },
+    {
+      "jazyk": "polština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "západoslovanské"
+    },
+    {
+      "jazyk": "ruština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "východoslovanské"
+    },
+    {
+      "jazyk": "ukrajinština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "východoslovanské"
+    },
+    {
+      "jazyk": "běloruština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "východoslovanské"
+    },
+    {
+      "jazyk": "rusínština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "východoslovanské"
+    },
+    {
+      "jazyk": "slovinština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "jihoslovanské"
+    },
+    {
+      "jazyk": "chorvatština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "jihoslovanské"
+    },
+    {
+      "jazyk": "srbština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "jihoslovanské"
+    },
+    {
+      "jazyk": "bosenština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "jihoslovanské"
+    },
+    {
+      "jazyk": "černohorština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "jihoslovanské"
+    },
+    {
+      "jazyk": "makedonština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "jihoslovanské"
+    },
+    {
+      "jazyk": "bulharština",
+      "main": "indoevropské",
+      "group": "slovanské",
+      "sub": "jihoslovanské"
+    },
+    {
+      "jazyk": "angličtina",
+      "main": "indoevropské",
+      "group": "germánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "němčina",
+      "main": "indoevropské",
+      "group": "germánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "nizozemština",
+      "main": "indoevropské",
+      "group": "germánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "dánština",
+      "main": "indoevropské",
+      "group": "germánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "norština",
+      "main": "indoevropské",
+      "group": "germánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "švédština",
+      "main": "indoevropské",
+      "group": "germánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "islandština",
+      "main": "indoevropské",
+      "group": "germánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "francouzština",
+      "main": "indoevropské",
+      "group": "románské",
+      "sub": ""
+    },
+    {
+      "jazyk": "italština",
+      "main": "indoevropské",
+      "group": "románské",
+      "sub": ""
+    },
+    {
+      "jazyk": "španělština",
+      "main": "indoevropské",
+      "group": "románské",
+      "sub": ""
+    },
+    {
+      "jazyk": "portugalština",
+      "main": "indoevropské",
+      "group": "románské",
+      "sub": ""
+    },
+    {
+      "jazyk": "rumunština",
+      "main": "indoevropské",
+      "group": "románské",
+      "sub": ""
+    },
+    {
+      "jazyk": "katalánština",
+      "main": "indoevropské",
+      "group": "románské",
+      "sub": ""
+    },
+    {
+      "jazyk": "latina",
+      "main": "indoevropské",
+      "group": "románské",
+      "sub": ""
+    },
+    {
+      "jazyk": "litevština",
+      "main": "indoevropské",
+      "group": "baltské",
+      "sub": ""
+    },
+    {
+      "jazyk": "lotyština",
+      "main": "indoevropské",
+      "group": "baltské",
+      "sub": ""
+    },
+    {
+      "jazyk": "irština",
+      "main": "indoevropské",
+      "group": "keltské",
+      "sub": ""
+    },
+    {
+      "jazyk": "bretonština",
+      "main": "indoevropské",
+      "group": "keltské",
+      "sub": ""
+    },
+    {
+      "jazyk": "řečtina",
+      "main": "indoevropské",
+      "group": "samostatné",
+      "sub": ""
+    },
+    {
+      "jazyk": "albánština",
+      "main": "indoevropské",
+      "group": "samostatné",
+      "sub": ""
+    },
+    {
+      "jazyk": "arménština",
+      "main": "indoevropské",
+      "group": "samostatné",
+      "sub": ""
+    },
+    {
+      "jazyk": "perština",
+      "main": "indoevropské",
+      "group": "indoíránské",
+      "sub": ""
+    },
+    {
+      "jazyk": "sanskrt",
+      "main": "indoevropské",
+      "group": "indoíránské",
+      "sub": ""
+    },
+    {
+      "jazyk": "romština",
+      "main": "indoevropské",
+      "group": "indoíránské",
+      "sub": ""
+    },
+    {
+      "jazyk": "afghánština",
+      "main": "indoevropské",
+      "group": "indoíránské",
+      "sub": ""
+    },
+    {
+      "jazyk": "maďarština",
+      "main": "neindoevropské",
+      "group": "ugrofinské",
+      "sub": ""
+    },
+    {
+      "jazyk": "finština",
+      "main": "neindoevropské",
+      "group": "ugrofinské",
+      "sub": ""
+    },
+    {
+      "jazyk": "estonština",
+      "main": "neindoevropské",
+      "group": "ugrofinské",
+      "sub": ""
+    },
+    {
+      "jazyk": "turečtina",
+      "main": "neindoevropské",
+      "group": "altajské",
+      "sub": ""
+    },
+    {
+      "jazyk": "mongolština",
+      "main": "neindoevropské",
+      "group": "altajské",
+      "sub": ""
+    },
+    {
+      "jazyk": "arabština",
+      "main": "neindoevropské",
+      "group": "semitohamitské",
+      "sub": ""
+    },
+    {
+      "jazyk": "hebrejština",
+      "main": "neindoevropské",
+      "group": "semitohamitské",
+      "sub": ""
+    },
+    {
+      "jazyk": "čínština",
+      "main": "neindoevropské",
+      "group": "asijské",
+      "sub": ""
+    },
+    {
+      "jazyk": "japonština",
+      "main": "neindoevropské",
+      "group": "asijské",
+      "sub": ""
+    },
+    {
+      "jazyk": "korejština",
+      "main": "neindoevropské",
+      "group": "asijské",
+      "sub": ""
+    },
+    {
+      "jazyk": "vietnamština",
+      "main": "neindoevropské",
+      "group": "asijské",
+      "sub": ""
+    },
+    {
+      "jazyk": "gruzínština",
+      "main": "neindoevropské",
+      "group": "kavkazské",
+      "sub": ""
+    },
+    {
+      "jazyk": "svahilština",
+      "main": "neindoevropské",
+      "group": "africké",
+      "sub": ""
+    },
+    {
+      "jazyk": "křováčtina",
+      "main": "neindoevropské",
+      "group": "africké",
+      "sub": ""
+    },
+    {
+      "jazyk": "hotentotština",
+      "main": "neindoevropské",
+      "group": "africké",
+      "sub": ""
+    },
+    {
+      "jazyk": "jazyk Mayů",
+      "main": "neindoevropské",
+      "group": "indiánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "jazyk Aztéků",
+      "main": "neindoevropské",
+      "group": "indiánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "jazyk Inků",
+      "main": "neindoevropské",
+      "group": "indiánské",
+      "sub": ""
+    },
+    {
+      "jazyk": "jazyk Toltéků",
+      "main": "neindoevropské",
+      "group": "indiánské",
+      "sub": ""
+    }
+  ],
+  "disciplines": [
+    {
+      "name": "fonetika",
+      "definition": "zvukovou stránkou řeči a tvořením hlásek",
+      "examples": [
+        "výslovnost hlásky ř",
+        "tvoření samohlásek"
+      ]
+    },
+    {
+      "name": "fonologie",
+      "definition": "funkcí hlásek v jazykovém systému",
+      "examples": [
+        "rozdíl mezi fonémy p a b",
+        "rozlišení slov pes a les pomocí hlásky"
+      ]
+    },
+    {
+      "name": "morfologie",
+      "definition": "tvary slov a mluvnickými kategoriemi",
+      "examples": [
+        "pád a číslo podstatného jména",
+        "tvar slovesa přišel"
+      ]
+    },
+    {
+      "name": "syntax",
+      "definition": "stavbou vět a větných celků",
+      "examples": [
+        "druh vedlejší věty",
+        "vztahy mezi větnými členy"
+      ]
+    },
+    {
+      "name": "lexikologie",
+      "definition": "slovní zásobou jako celkem",
+      "examples": [
+        "vrstvy slovní zásoby",
+        "synonyma a antonyma"
+      ]
+    },
+    {
+      "name": "lexikografie",
+      "definition": "tvorbou slovníků",
+      "examples": [
+        "sestavení slovníku",
+        "heslo ve výkladovém slovníku"
+      ]
+    },
+    {
+      "name": "stylistika",
+      "definition": "stylem jazykových projevů",
+      "examples": [
+        "umělecký styl textu",
+        "volba prostředků v projevu"
+      ]
+    },
+    {
+      "name": "etymologie",
+      "definition": "původem slov",
+      "examples": [
+        "původ slova robot",
+        "odkud pochází slovo škola"
+      ]
+    },
+    {
+      "name": "dialektologie",
+      "definition": "nářečími",
+      "examples": [
+        "mluva na Hané",
+        "rozdíly mezi chodským a hanáckým nářečím"
+      ]
+    },
+    {
+      "name": "sociolingvistika",
+      "definition": "vztahem jazyka a společnosti",
+      "examples": [
+        "rozdíly v mluvě mladých a seniorů",
+        "mluva různých sociálních skupin"
+      ]
+    },
+    {
+      "name": "onomastika",
+      "definition": "vlastními jmény",
+      "examples": [
+        "význam jména Alena",
+        "původ názvu Ústí nad Labem"
+      ]
+    },
+    {
+      "name": "ortografie",
+      "definition": "pravopisem",
+      "examples": [
+        "psaní i/y",
+        "psaní velkých písmen"
+      ]
+    },
+    {
+      "name": "ortoepie",
+      "definition": "spisovnou výslovností",
+      "examples": [
+        "správná výslovnost slova standardní",
+        "výslovnost cizích slov"
+      ]
+    },
+    {
+      "name": "ortofonie",
+      "definition": "správným tvořením hlasu",
+      "examples": [
+        "hlasová výchova řečníka",
+        "správné nasazení hlasu"
+      ]
+    },
+    {
+      "name": "logopedie",
+      "definition": "nápravou vad řeči",
+      "examples": [
+        "odstranění ráčkování",
+        "náprava koktavosti"
+      ]
+    },
+    {
+      "name": "sémantika",
+      "definition": "významem slov a vět",
+      "examples": [
+        "význam slova svoboda",
+        "rozdíl mezi významy slov zámek a zámek"
+      ]
+    }
+  ],
+  "groups_iii1": {
+    "slang": [
+      "matika",
+      "tělák",
+      "děják",
+      "zemák",
+      "intr",
+      "svaťák",
+      "maturák",
+      "komp",
+      "ajťák",
+      "mejdan",
+      "kámoš",
+      "pařit",
+      "lajknout",
+      "postnout",
+      "selfíčko",
+      "bajk",
+      "skejt",
+      "šprt",
+      "biflovat",
+      "flákat se",
+      "propadák",
+      "tahák",
+      "písemka",
+      "opáčko",
+      "cviko",
+      "cvičák",
+      "fotbalák",
+      "instáč",
+      "socky",
+      "storýčko",
+      "reelko",
+      "hejtit",
+      "flexit",
+      "ghostnout",
+      "gejmit",
+      "streamovat",
+      "memečko"
+    ],
+    "profesionalismus": [
+      "hormonálka",
+      "operačka",
+      "jipka",
+      "gynda",
+      "patolka",
+      "propouštěčka",
+      "personalka",
+      "mzdovka",
+      "fakturantka",
+      "inventurka",
+      "rozpiska",
+      "výjezdovka",
+      "stavařina",
+      "supl",
+      "suplování",
+      "rehabka",
+      "příjmovka",
+      "rentgenka",
+      "zedničina",
+      "omítkářina"
+    ],
+    "argot": [
+      "čórnout",
+      "čmajznout",
+      "lohnout",
+      "fízl",
+      "benga",
+      "basa",
+      "lapák",
+      "mukl",
+      "špicl",
+      "šmelina",
+      "veksl",
+      "kasař",
+      "prachy",
+      "loch",
+      "černota",
+      "podraz",
+      "švindl",
+      "grázl",
+      "čórka",
+      "bručet",
+      "paklíč",
+      "kápnout božskou",
+      "vytunelovat"
+    ]
+  },
+  "defs_iii1": {
+    "slang": "mluva určité zájmové, generační nebo sociální skupiny",
+    "profesionalismus": "neoficiální výraz užívaný v určité profesní skupině",
+    "argot": "mluva uzavřených skupin, často s utajovací funkcí"
+  },
+  "groups_iii2": {
+    "historismus": [
+      "rychtář",
+      "purkmistr",
+      "poddaný",
+      "robota",
+      "cech",
+      "halapartna",
+      "pacholek",
+      "zbrojnoš",
+      "dráb",
+      "konšel",
+      "berně",
+      "žoldnéř"
+    ],
+    "archaismus": [
+      "anžto",
+      "leč",
+      "neb",
+      "toliko",
+      "jinoch",
+      "dítko",
+      "věru",
+      "an",
+      "zřít",
+      "dlít",
+      "kráčeti",
+      "stanouti",
+      "tkvěti",
+      "chrabrý",
+      "záhy",
+      "posléze",
+      "nikoli",
+      "vece",
+      "pročež",
+      "rač"
+    ],
+    "neologismus": [
+      "influencer",
+      "streamer",
+      "podcast",
+      "podcastový",
+      "selfie",
+      "selfíčko",
+      "lajkovat",
+      "hejtovat",
+      "postnout",
+      "storýčko",
+      "reelko",
+      "hashtag",
+      "youtuber",
+      "vlog",
+      "vloger",
+      "influencerka",
+      "gejmit",
+      "streamovat",
+      "ghostnout"
+    ]
+  },
+  "defs_iii2": {
+    "historismus": "slovo označující zaniklou skutečnost",
+    "archaismus": "zastaralé slovo pro skutečnost, která stále existuje",
+    "neologismus": "nové nebo nově užívané slovo"
+  },
+  "groups_iv": {
+    "dialektismus": [
+      "ogar",
+      "roba",
+      "cérka",
+      "synek",
+      "zemáky",
+      "šufánek",
+      "šalina",
+      "dědina",
+      "gatě",
+      "žufánek"
+    ],
+    "obecná čeština": [
+      "vokno",
+      "von",
+      "vona",
+      "votevřít",
+      "vokolo",
+      "bejt",
+      "mejt",
+      "tejden",
+      "zejtra",
+      "mladej",
+      "starej",
+      "dobrej",
+      "hezkej",
+      "velkej",
+      "malej",
+      "nějakej",
+      "každej",
+      "kterej"
+    ],
+    "hovorový výraz": [
+      "koukat",
+      "kluk",
+      "holka",
+      "táta",
+      "máma",
+      "fajn",
+      "bezva",
+      "prima",
+      "paráda"
+    ],
+    "knižní výraz": [
+      "pravil",
+      "leč",
+      "neb",
+      "toliko",
+      "nikoli",
+      "jinoch",
+      "chrabrý",
+      "záhy",
+      "posléze",
+      "zřít",
+      "dlít",
+      "kráčet",
+      "stanout",
+      "tkvět",
+      "dítko",
+      "věru",
+      "an",
+      "anžto",
+      "tudíž"
+    ]
+  },
+  "defs_iv": {
+    "dialektismus": "nářeční výraz typický pro určitou oblast",
+    "obecná čeština": "nespisovný útvar běžný hlavně v neformální mluvě, zvláště v Čechách",
+    "hovorový výraz": "spisovný, ale méně formální výraz vhodný do běžné komunikace",
+    "knižní výraz": "spisovný výraz působící slavnostně, literárně nebo zastarale"
+  }
+};
+
+let quiz=[], index=0, points=0, locked=false, started=false, finished=false, cheatTimer=null, timeLeft=QUESTION_TIME, timerInterval=null, revealTimeout=null;
+
+function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function sample(arr,n) { return shuffle(arr).slice(0,n); }
+function cap(s) { return String(s).charAt(0).toUpperCase()+String(s).slice(1); }
+function makeQ(q, correct, distractors, section) {
+  const seen=new Set([correct]); const opts=[correct];
+  shuffle(distractors).forEach(x=>{ if(x!==correct && !seen.has(x) && opts.length<4){opts.push(x); seen.add(x);} });
+  return {q, correct, a:shuffle(opts), cast:section};
+}
+function entriesFromGroup(obj) { return Object.entries(obj).flatMap(([cat,words])=>words.map(word=>({cat,word}))); }
+
+function genLanguageQuestion() {
+  const L=pick(DATA.languages); const allGroups=[...new Set(DATA.languages.map(x=>x.group))];
+  const allMain=["indoevropské","neindoevropské"];
+  const type=Math.floor(Math.random()*5);
+  if(type===0) return makeQ(`Jazyk „${L.jazyk}“ patří mezi:`, L.main, allMain.concat(["slovanské","románské"]), "I. JAZYKY A JEJICH PŘÍBUZNOST");
+  if(type===1) return makeQ(`Jazyk „${L.jazyk}“ zařadíme do skupiny:`, L.group, allGroups, "I. JAZYKY A JEJICH PŘÍBUZNOST");
+  if(type===2 && L.sub) return makeQ(`Jazyk „${L.jazyk}“ je:`, L.sub, ["západoslovanské","východoslovanské","jihoslovanské","germánské"], "I. JAZYKY A JEJICH PŘÍBUZNOST");
+  if(type===3) {
+    const group=pick(allGroups.filter(g=>DATA.languages.filter(x=>x.group===g).length>=2));
+    const right=pick(DATA.languages.filter(x=>x.group===group)).jazyk;
+    const wrong=DATA.languages.filter(x=>x.group!==group).map(x=>x.jazyk);
+    return makeQ(`Který jazyk patří do skupiny „${group}“?`, right, wrong, "I. JAZYKY A JEJICH PŘÍBUZNOST");
+  }
+  const main=pick(allMain); const right=pick(DATA.languages.filter(x=>x.main===main)).jazyk; const wrong=DATA.languages.filter(x=>x.main!==main).map(x=>x.jazyk);
+  return makeQ(`Který jazyk je „${main}“?`, right, wrong, "I. JAZYKY A JEJICH PŘÍBUZNOST");
+}
+
+function genDisciplineQuestion() {
+  const D=pick(DATA.disciplines), names=DATA.disciplines.map(x=>x.name), defs=DATA.disciplines.map(x=>x.definition); const type=Math.floor(Math.random()*3);
+  if(type===0) return makeQ(`Která jazykovědná disciplína se zabývá tímto: ${D.definition}?`, D.name, names, "II. JAZYKOVĚDNÉ DISCIPLÍNY");
+  if(type===1) return makeQ(`Čím se zabývá disciplína „${D.name}“?`, D.definition, defs, "II. JAZYKOVĚDNÉ DISCIPLÍNY");
+  const ex=pick(D.examples); return makeQ(`${cap(ex)} by řešila především disciplína:`, D.name, names, "II. JAZYKOVĚDNÉ DISCIPLÍNY");
+}
+
+function genGroupQuestion(groups, defs, section) {
+  const cats=Object.keys(groups); const type=Math.floor(Math.random()*4); const cat=pick(cats); const word=pick(groups[cat]);
+  if(type===0) return makeQ(`Výraz „${word}“ patří nejspíše mezi:`, cat, cats, section);
+  if(type===1) return makeQ(`Který z uvedených výrazů je: ${cat}?`, word, entriesFromGroup(groups).filter(e=>e.cat!==cat).map(e=>e.word), section);
+  if(type===2) return makeQ(`Jak označujeme: ${defs[cat]}?`, cat, cats, section);
+  const defOptions=cats.map(c=>defs[c]); return makeQ(`Která definice odpovídá pojmu „${cat}“?`, defs[cat], defOptions, section);
+}
+
+function generateQuestionBySection(sectionNo) {
+  if(sectionNo===1) return genLanguageQuestion();
+  if(sectionNo===2) return genDisciplineQuestion();
+  if(sectionNo===3) return Math.random()<0.5 ? genGroupQuestion(DATA.groups_iii1, DATA.defs_iii1, "III. SLANG / PROFESIONALISMUS / ARGOT") : genGroupQuestion(DATA.groups_iii2, DATA.defs_iii2, "III. HISTORISMUS / ARCHAISMUS / NEOLOGISMUS");
+  return genGroupQuestion(DATA.groups_iv, DATA.defs_iv, "IV. DIALEKTISMUS / OBECNÁ ČEŠTINA / HOVOROVÝ / KNIŽNÍ");
+}
+function buildQuiz() {
+  const sections=[1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4];
+  const result=[]; let guard=0;
+  for(const s of shuffle(sections)) {
+    let q; let sig; do { q=generateQuestionBySection(s); sig=q.q+q.correct; guard++; } while(result.some(x=>x.q+x.correct===sig) && guard<200);
+    result.push(q);
+  }
+  return result;
+}
+
+let audioCtx=null;
+function ensureAudio(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); }catch(e){} }
+function sound(freq1,freq2,length=0.24,gainMax=0.50,type="triangle"){ try{ ensureAudio(); if(!audioCtx)return; const now=audioCtx.currentTime, osc=audioCtx.createOscillator(), gain=audioCtx.createGain(); osc.type=type; osc.connect(gain); gain.connect(audioCtx.destination); osc.frequency.setValueAtTime(freq1,now); if(freq2&&freq2!==freq1) osc.frequency.exponentialRampToValueAtTime(freq2,now+length*.75); gain.gain.setValueAtTime(.0001,now); gain.gain.exponentialRampToValueAtTime(gainMax,now+.015); gain.gain.exponentialRampToValueAtTime(.0001,now+length); osc.start(now); osc.stop(now+length+.04); }catch(e){} }
+function soundGood(){ sound(720,980,.18,.42,"triangle"); setTimeout(()=>sound(980,1320,.16,.42,"triangle"),115); setTimeout(()=>sound(1320,1560,.14,.35,"triangle"),230); }
+function soundBad(){ sound(620,360,.22,.70,"square"); setTimeout(()=>sound(520,260,.24,.70,"square"),210); }
+function soundTick(){ sound(520,520,.05,.16,"sine"); }
+function soundCheat(){ sound(1400,300,.30,.75,"sawtooth"); setTimeout(()=>sound(300,1400,.30,.75,"sawtooth"),300); setTimeout(()=>sound(1400,250,.42,.80,"sawtooth"),620); }
+function soundEnd(pass){ pass?soundGood():soundBad(); }
+
+function updateTableLinks() {
+  ["tableBtn","tableBtn2"].forEach(id=>{ const a=document.getElementById(id); if(!a)return; if(TABLE_URL) a.href=TABLE_URL; else { a.href="#"; a.onclick=(e)=>{e.preventDefault(); alert("Výsledkovou tabulku doplníme po vložení odkazu.");}; } });
+}
+function checkApplicationStatus() {
+  if(!WEB_APP_URL) return Promise.resolve("SPUŠTĚNO");
+  return new Promise(resolve=>{
+    const callbackName="stavAplikaceCallback_"+Date.now()+"_"+Math.floor(Math.random()*100000); const script=document.createElement("script"); let done=false;
+    function cleanup(){ try{delete window[callbackName];}catch(e){window[callbackName]=undefined;} if(script&&script.parentNode)script.parentNode.removeChild(script); }
+    window[callbackName]=function(data){ if(done)return; done=true; cleanup(); const stav=(data&&data.stav?String(data.stav):"SPUŠTĚNO").trim().toUpperCase(); resolve(stav); };
+    script.onerror=function(){ if(done)return; done=true; cleanup(); resolve("SPUŠTĚNO"); };
+    const sep=WEB_APP_URL.includes("?")?"&":"?"; script.src=WEB_APP_URL+sep+"action=status&callback="+encodeURIComponent(callbackName)+"&t="+Date.now(); document.body.appendChild(script);
+    setTimeout(()=>{ if(done)return; done=true; cleanup(); resolve("SPUŠTĚNO"); },4500);
+  });
+}
+function showStartStatus(message,type){ const el=document.getElementById("startStatus"); if(!el)return; el.textContent=message||""; el.className=type==="blocked"?"blockedMessage":(type==="checking"?"checkingMessage":"small center"); }
+async function startQuiz(){
+  ensureAudio(); const surname=document.getElementById("surname").value.trim(); const className=document.getElementById("className").value.trim();
+  if(!surname||!className){ alert("Vyplň prosím příjmení i třídu."); return; }
+  const startBtn=document.getElementById("startBtn"); if(startBtn)startBtn.disabled=true; showStartStatus("Ověřuji, zda je aplikace spuštěna…","checking");
+  let stav="SPUŠTĚNO"; try{ stav=await checkApplicationStatus(); }catch(e){ stav="SPUŠTĚNO"; }
+  if(stav==="ZABLOKOVÁNO"||stav==="ZABLOKOVANO"){ showStartStatus("APLIKACI NELZE SPUSTIT – TEST JE DOČASNĚ ZABLOKOVÁN.","blocked"); if(startBtn)startBtn.disabled=false; return; }
+  showStartStatus("",""); if(startBtn)startBtn.disabled=false; quiz=buildQuiz(); index=0; points=0; locked=false; started=true; finished=false;
+  document.getElementById("screenStart").classList.add("hidden"); document.getElementById("screenResult").classList.add("hidden"); document.getElementById("screenQuiz").classList.remove("hidden"); renderQuestion();
+}
+function renderQuestion(){
+  if(document.activeElement&&typeof document.activeElement.blur==="function") document.activeElement.blur(); clearTimers(); locked=false; timeLeft=QUESTION_TIME; const item=quiz[index];
+  document.getElementById("progress").textContent=`Otázka ${index+1}/${quiz.length}`; document.getElementById("score").textContent=`Body: ${points}`; document.getElementById("sectionBadge").textContent=item.cast; document.getElementById("question").textContent=item.q; document.getElementById("feedback").textContent=""; document.getElementById("feedback").className="feedback"; updateTimerDisplay();
+  const box=document.getElementById("answers"); box.innerHTML=""; item.a.forEach(ans=>{ const btn=document.createElement("button"); btn.className="answer"; btn.textContent=ans; btn.onclick=()=>chooseAnswer(btn,ans); box.appendChild(btn); });
+  timerInterval=setInterval(()=>{ timeLeft-=1; updateTimerDisplay(); if(timeLeft<=3&&timeLeft>0)soundTick(); if(timeLeft<=0)handleWrongOrTimeout(); },1000);
+}
+function updateTimerDisplay(){ document.getElementById("timeText").textContent=`Čas: ${Math.max(0,timeLeft)} s`; }
+function chooseAnswer(btn,ans){
+  ensureAudio(); if(locked||finished)return; locked=true; clearInterval(timerInterval); const item=quiz[index]; const buttons=[...document.querySelectorAll(".answer")]; buttons.forEach(b=>b.disabled=true);
+  if(ans===item.correct){ points++; btn.classList.add("correctReveal"); document.getElementById("feedback").textContent="SPRÁVNĚ"; document.getElementById("feedback").className="feedback good"; document.getElementById("score").textContent=`Body: ${points}`; soundGood(); }
+  else { btn.classList.add("wrongReveal"); const correctBtn=buttons.find(b=>b.textContent===item.correct); if(correctBtn)correctBtn.classList.add("correctReveal"); document.getElementById("feedback").textContent="CHYBA"; document.getElementById("feedback").className="feedback bad"; soundBad(); }
+  revealTimeout=setTimeout(nextQuestionAuto,REVEAL_TIME);
+}
+function handleWrongOrTimeout(){ if(locked||finished)return; locked=true; clearInterval(timerInterval); const item=quiz[index]; const buttons=[...document.querySelectorAll(".answer")]; buttons.forEach(b=>{ b.disabled=true; if(b.textContent===item.correct)b.classList.add("correctReveal"); }); document.getElementById("feedback").textContent="ČAS VYPRŠEL"; document.getElementById("feedback").className="feedback bad"; soundBad(); revealTimeout=setTimeout(nextQuestionAuto,REVEAL_TIME); }
+function nextQuestionAuto(){ index++; if(index>=quiz.length)finishQuiz(false); else renderQuestion(); }
+function clearTimers(){ clearInterval(timerInterval); clearTimeout(revealTimeout); }
+function getGrade(score){ if(score>=18)return"1"; if(score>=16)return"2"; if(score>=14)return"3"; if(score>=12)return"4"; return"5"; }
+function finishQuiz(byCheat){
+  if(finished)return; finished=true; started=false; clearTimers(); clearTimeout(cheatTimer); const passed=!byCheat&&points>=PASS_LIMIT; const grade=byCheat?"5":getGrade(points); const vysledekText=byCheat?"neplatné":(passed?"USPĚL":"NEUSPĚL"); const note=byCheat?"Test ukončen: opuštění okna aplikace / podezření na podvod.":(passed?`Splněno. Známka: ${grade}.`:`Nesplněno. Známka: ${grade}.`);
+  document.getElementById("screenQuiz").classList.add("hidden"); document.getElementById("screenResult").classList.remove("hidden"); document.getElementById("finalTitle").textContent=byCheat?"TEST UKONČEN":vysledekText;
+  document.getElementById("finalText").innerHTML=`<div class="resultScore"><div class="resultLabel">ZÍSKANÉ BODY</div><div class="resultValue">${points}/${quiz.length}</div></div><div class="resultScore"><div class="resultLabel">ZNÁMKA</div><div class="resultGrade">${grade}</div></div><p class="small">Limit pro úspěch: ${PASS_LIMIT}/${TEST_COUNT}.</p>`;
+  byCheat?soundCheat():soundEnd(passed); sendResult(grade,note,vysledekText);
+}
+function goMenu(){ clearTimers(); document.getElementById("screenQuiz").classList.add("hidden"); document.getElementById("screenResult").classList.add("hidden"); document.getElementById("screenStart").classList.remove("hidden"); document.getElementById("surname").value=""; document.getElementById("className").value=""; document.getElementById("surname").focus(); }
+function sendResult(znamka,note,vysledekText){
+  const status=document.getElementById("sendStatus");
+  if(!WEB_APP_URL){
+    status.textContent="Výsledek zatím nebyl odeslán – v HTML je nutné doplnit URL nasazeného Apps Scriptu.";
+    return;
+  }
+
+  // Odesíláme přesně pole, která očekává dodaný Apps Script:
+  // timestamp, jmeno, trida, znamka, rezim, oddil, body, celkem, spravne, spatne, poznamka, odeslano
+  const data=new URLSearchParams();
+  data.append("timestamp",new Date().toISOString());
+  data.append("jmeno",document.getElementById("surname").value.trim());
+  data.append("trida",document.getElementById("className").value.trim());
+  data.append("znamka",znamka);
+  data.append("rezim",note.includes("opuštění")?"PŘEKLIKNUTÍ":"TEST");
+  data.append("oddil","Mluvnická aréna I – oddíly I–IV");
+  data.append("body",String(points));
+  data.append("celkem",String(quiz.length));
+  data.append("spravne",String(points));
+  data.append("spatne",String(quiz.length-points));
+  data.append("poznamka",(vysledekText?`${vysledekText}. `:"")+note);
+  data.append("odeslano",new Date().toLocaleString("cs-CZ"));
+
+  const iframeName="odesilaci_iframe";
+  let iframe=document.querySelector('iframe[name="'+iframeName+'"]');
+  if(!iframe){
+    iframe=document.createElement("iframe");
+    iframe.name=iframeName;
+    iframe.style.display="none";
+    document.body.appendChild(iframe);
+  }
+
+  const form=document.createElement("form");
+  form.method="POST";
+  form.action=WEB_APP_URL;
+  form.target=iframeName;
+  form.style.display="none";
+
+  for(const [key,value] of data.entries()){
+    const input=document.createElement("input");
+    input.type="hidden";
+    input.name=key;
+    input.value=value;
+    form.appendChild(input);
+  }
+
+  document.body.appendChild(form);
+  form.submit();
+  status.textContent="Výsledek byl odeslán do tabulky.";
+  setTimeout(()=>form.remove(),1500);
+}
+document.addEventListener("visibilitychange",()=>{ if(!started||finished)return; if(document.hidden){ cheatTimer=setTimeout(()=>{ if(started&&!finished&&document.hidden)finishQuiz(true); },1200); } else clearTimeout(cheatTimer); });
+window.addEventListener("pagehide",()=>{ if(started&&!finished)finishQuiz(true); });
+document.getElementById("startBtn").addEventListener("click",startQuiz); updateTableLinks();
+</script>
+</body>
+</html>
